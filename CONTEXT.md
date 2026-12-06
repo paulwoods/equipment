@@ -66,6 +66,16 @@ serve the single-item CRUD API and carry different validation semantics.
 `DECOMMISSIONED`, `IN_STORAGE`) with a display-name↔enum JSON contract
 (`"Active"`, `"In Use"`, etc. via `@JsonValue`/`@JsonCreator`). The wire
 format is the display name, never the enum constant name. Lives in `util`.
+`DECOMMISSIONED` is the only status with behavior: decommissioned equipment
+and all its procedures are left off the dashboard and the due-maintenance
+email. Every other status is a label only.
+
+**Active / disabled procedure** — a procedure is *active* (the default) or
+*disabled*. A disabled procedure is one that is no longer performed on
+equipment that is still in service: it is left off the dashboard and the
+email, but stays listed, editable, and performable. Disabling is not
+deletion — history is kept. Re-enabling uses the real last-performed date,
+so a long-disabled procedure can come back already overdue.
 
 ## Dashboard due-status
 
@@ -89,6 +99,7 @@ same three literal strings. Lives in `util`.
 per (equipment, procedure) pair, carrying `daysTillDue`, `dueDate`, and
 `status` (a `DueStatus`). The grain is per-procedure, not per-equipment — a
 piece of equipment with three procedures produces three `DashboardItem`s.
+Only active procedures on non-decommissioned equipment produce one.
 Lives in `dto`.
 
 ## Authorization
